@@ -210,6 +210,9 @@ func convertFieldSchemaToPBFieldSchema(fieldSchemas []*FieldSchema) []*otsprotoc
 		if value.TextSimilarity != nil {
 			field.TextSimilarity = convertToPBTextSimilarity(value.TextSimilarity)
 		}
+		if value.Norms != nil {
+			field.Norms = proto.Bool(*value.Norms)
+		}
 
 		schemas = append(schemas, field)
 	}
@@ -326,6 +329,9 @@ func parseFieldSchemaFromPb(pbFieldSchemas []*otsprotocol.FieldSchema) []*FieldS
 		}
 		if value.TextSimilarity != nil {
 			field.TextSimilarity, _ = parseTextSimilarityFromPB(value.TextSimilarity)
+		}
+		if value.Norms != nil {
+			field.Norms = proto.Bool(*value.Norms)
 		}
 		schemas = append(schemas, field)
 	}
@@ -721,6 +727,7 @@ type FieldSchema struct {
 	VectorOptions      *VectorOptions
 	JsonType           *JsonType
 	TextSimilarity     *TextSimilarity
+	Norms              *bool
 }
 
 func (r *FieldSchema) UnmarshalJSON(data []byte) (err error) {
@@ -748,6 +755,7 @@ func (r *FieldSchema) UnmarshalJSON(data []byte) (err error) {
 	r.VectorOptions = copyFS.VectorOptions
 	r.JsonType = copyFS.JsonType
 	r.TextSimilarity = copyFS.TextSimilarity
+	r.Norms = copyFS.Norms
 
 	apJson, err := json.Marshal(r.AnalyzerParameter)
 	if err != nil {

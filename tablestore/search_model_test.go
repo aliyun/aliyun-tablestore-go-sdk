@@ -2085,3 +2085,137 @@ func TestTextSimilarityFieldUnmarshal(t *testing.T) {
 	assert.Nil(t, json.Unmarshal(marshal, &jsonSchema))
 	assert.Equal(t, modelSchema, jsonSchema)
 }
+
+func TestNorms_PbConvert(t *testing.T) {
+	tests := []struct {
+		name           string
+		pbFieldSchemas []*otsprotocol.FieldSchema
+		goFieldSchemas []*FieldSchema
+	}{
+		{
+			name: "text_field_without_norms",
+			pbFieldSchemas: []*otsprotocol.FieldSchema{
+				{
+					FieldName: proto.String("col_text"),
+					FieldType: otsprotocol.FieldType_TEXT.Enum(),
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(false),
+				},
+			},
+			goFieldSchemas: []*FieldSchema{
+				{
+					FieldName: proto.String("col_text"),
+					FieldType: FieldType_TEXT,
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(false),
+				},
+			},
+		},
+		{
+			name: "text_field_with_norms_true",
+			pbFieldSchemas: []*otsprotocol.FieldSchema{
+				{
+					FieldName: proto.String("col_text"),
+					FieldType: otsprotocol.FieldType_TEXT.Enum(),
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(false),
+					Norms:     proto.Bool(true),
+				},
+			},
+			goFieldSchemas: []*FieldSchema{
+				{
+					FieldName: proto.String("col_text"),
+					FieldType: FieldType_TEXT,
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(false),
+					Norms:     proto.Bool(true),
+				},
+			},
+		},
+		{
+			name: "text_field_with_norms_false",
+			pbFieldSchemas: []*otsprotocol.FieldSchema{
+				{
+					FieldName: proto.String("col_text"),
+					FieldType: otsprotocol.FieldType_TEXT.Enum(),
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(false),
+					Norms:     proto.Bool(false),
+				},
+			},
+			goFieldSchemas: []*FieldSchema{
+				{
+					FieldName: proto.String("col_text"),
+					FieldType: FieldType_TEXT,
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(false),
+					Norms:     proto.Bool(false),
+				},
+			},
+		},
+		{
+			name: "keyword_field_with_norms_false",
+			pbFieldSchemas: []*otsprotocol.FieldSchema{
+				{
+					FieldName: proto.String("col_keyword"),
+					FieldType: otsprotocol.FieldType_KEYWORD.Enum(),
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(true),
+					Norms:     proto.Bool(false),
+				},
+			},
+			goFieldSchemas: []*FieldSchema{
+				{
+					FieldName: proto.String("col_keyword"),
+					FieldType: FieldType_KEYWORD,
+					Index:     proto.Bool(true),
+					Store:     proto.Bool(true),
+					Norms:     proto.Bool(false),
+				},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run("[SCHEMA2PB]"+tt.name, func(t *testing.T) {
+			fieldSchemas := parseFieldSchemaFromPb(tt.pbFieldSchemas)
+			assert.Equal(t, tt.goFieldSchemas, fieldSchemas)
+		})
+		t.Run("[PB2SCHEMA]"+tt.name, func(t *testing.T) {
+			fieldSchemas := convertFieldSchemaToPBFieldSchema(tt.goFieldSchemas)
+			assert.Equal(t, tt.pbFieldSchemas, fieldSchemas)
+		})
+	}
+}
+
+func TestNormsFieldUnmarshal(t *testing.T) {
+	modelSchema := []*FieldSchema{
+		{
+			FieldName: proto.String("col_text_norms_true"),
+			FieldType: FieldType_TEXT,
+			Index:     proto.Bool(true),
+			Store:     proto.Bool(false),
+			Norms:     proto.Bool(true),
+		},
+		{
+			FieldName: proto.String("col_text_norms_false"),
+			FieldType: FieldType_TEXT,
+			Index:     proto.Bool(true),
+			Store:     proto.Bool(false),
+			Norms:     proto.Bool(false),
+		},
+		{
+			FieldName: proto.String("col_text_norms_absent"),
+			FieldType: FieldType_TEXT,
+			Index:     proto.Bool(true),
+			Store:     proto.Bool(false),
+		},
+	}
+	marshal, err := json.Marshal(modelSchema)
+	assert.Nil(t, err)
+	assert.Contains(t, string(marshal), `"Norms":true`)
+	assert.Contains(t, string(marshal), `"Norms":false`)
+	assert.Contains(t, string(marshal), `"Norms":null`)
+	var jsonSchema []*FieldSchema
+	assert.Nil(t, json.Unmarshal(marshal, &jsonSchema))
+	assert.Equal(t, modelSchema, jsonSchema)
+}

@@ -741,6 +741,9 @@ enum SQLStatementType {
     SQL_DESCRIBE_TABLE = 4;
     SQL_DROP_TABLE = 5;
     SQL_ALTER_TABLE = 6;
+    SQL_INSERT = 7;
+    SQL_UPDATE = 8;
+    SQL_DELETE = 9;
 }
 
 message SQLQueryRequest {

@@ -525,6 +525,7 @@ message FieldSchema {
     optional VectorOptions vector_options = 15;
     optional JsonType json_type = 16;
     optional TextSimilarity text_similarity = 17;
+    optional bool norms = 20; // only for text field; false to omit norms
 }
 
 enum JsonType {
