@@ -53,12 +53,12 @@ func FanIn(futures ...*Future) *Future {
 		fanResults := make([]*FanResult, len(futures))
 		wg := new(sync.WaitGroup)
 		wg.Add(len(futures))
-		for i, f := range futures {
-			go func(idx int) {
+		for i, future := range futures {
+			go func(idx int, input *Future) {
 				defer wg.Done()
-				ret, err := f.Get()
+				ret, err := input.Get()
 				fanResults[idx] = &FanResult{Result: ret, Err: err}
-			}(i)
+			}(i, future)
 		}
 		wg.Wait()
 		f.Set(fanResults, nil)
